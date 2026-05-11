@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#02040d"/>
+      <stop offset=".42" stop-color="#04132a"/>
+      <stop offset="1" stop-color="#001f35"/>
+    </linearGradient>
+    <radialGradient id="aura" cx="70%" cy="38%" r="55%">
+      <stop offset="0" stop-color="#20d9ff" stop-opacity=".48"/>
+      <stop offset=".36" stop-color="#0867ff" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#02040d" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="mint" cx="22%" cy="72%" r="42%">
+      <stop offset="0" stop-color="#4ff6d5" stop-opacity=".28"/>
+      <stop offset="1" stop-color="#02040d" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="line" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#36e7ff" stop-opacity="0"/>
+      <stop offset=".48" stop-color="#36e7ff"/>
+      <stop offset="1" stop-color="#5cffd7" stop-opacity=".1"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8de8ff" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#4ff6d5" stop-opacity=".05"/>
+    </linearGradient>
+    <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="6" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="heavyGlow" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="18"/>
+    </filter>
+    <pattern id="grid" width="72" height="72" patternUnits="userSpaceOnUse">
+      <path d="M72 0H0V72" fill="none" stroke="#8de8ff" stroke-opacity=".07" stroke-width="1"/>
+    </pattern>
+    <pattern id="dots" width="28" height="28" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r="1.2" fill="#8de8ff" opacity=".22"/>
+    </pattern>
+  </defs>
+
+  <rect width="1920" height="1080" fill="url(#bg)"/>
+  <rect width="1920" height="1080" fill="url(#grid)" opacity=".78"/>
+  <rect x="1488" y="40" width="280" height="180" fill="url(#dots)" opacity=".6"/>
+  <rect x="92" y="838" width="260" height="170" fill="url(#dots)" opacity=".4"/>
+  <circle cx="1324" cy="420" r="610" fill="url(#aura)"/>
+  <circle cx="360" cy="760" r="430" fill="url(#mint)"/>
+
+  <g opacity=".74" filter="url(#glow)">
+    <path d="M100 184h420l52-52h566l28-30h390" fill="none" stroke="#265dff" stroke-opacity=".62" stroke-width="2"/>
+    <path d="M1218 970h366l42-42h214" fill="none" stroke="#1bcfff" stroke-opacity=".42" stroke-width="2"/>
+    <path d="M86 736c310-170 578-198 850-84 232 96 458 80 760-102" fill="none" stroke="url(#line)" stroke-width="3"/>
+    <path d="M646 284c218 80 382 84 590 8 180-66 322-38 476 64" fill="none" stroke="url(#line)" stroke-width="2" opacity=".64"/>
+  </g>
+
+  <g transform="translate(1130 176)" opacity=".82">
+    <circle cx="262" cy="262" r="246" fill="none" stroke="#3bbdff" stroke-opacity=".32" stroke-width="2"/>
+    <circle cx="262" cy="262" r="186" fill="none" stroke="#3bbdff" stroke-opacity=".18" stroke-width="1.5"/>
+    <ellipse cx="262" cy="262" rx="246" ry="82" fill="none" stroke="#72e8ff" stroke-opacity=".26" stroke-width="1.5"/>
+    <ellipse cx="262" cy="262" rx="92" ry="246" fill="none" stroke="#72e8ff" stroke-opacity=".2" stroke-width="1.5"/>
+    <path d="M52 302c130-42 286-38 420 14M70 210c126 34 252 34 386 0M132 424c86 42 178 48 278 10" fill="none" stroke="#77e6ff" stroke-opacity=".24"/>
+    <circle cx="262" cy="262" r="96" fill="#0e6cff" opacity=".08" filter="url(#heavyGlow)"/>
+    <g fill="#8de8ff" opacity=".55">
+      <circle cx="160" cy="174" r="3"/>
+      <circle cx="254" cy="112" r="2"/>
+      <circle cx="390" cy="222" r="3"/>
+      <circle cx="332" cy="360" r="3"/>
+      <circle cx="210" cy="420" r="2"/>
+    </g>
+  </g>
+
+  <g transform="translate(1038 622)" filter="url(#glow)">
+    <g stroke="#9eeeff" stroke-width="4" fill="none" stroke-linecap="round">
+      <line x1="70" y1="220" x2="70" y2="74"/>
+      <path d="M70 74L22 24M70 74l78-16M70 74l-24 86"/>
+      <line x1="328" y1="260" x2="328" y2="116"/>
+      <path d="M328 116l-58-54M328 116l82-22M328 116l-28 82"/>
+    </g>
+    <g fill="#0c7df2" stroke="#8de8ff" stroke-width="2">
+      <path d="M-34 256l186-58 172 54-194 68z"/>
+      <path d="M168 202l60 20M28 238l170 58M90 218l170 58M-4 264l172 58" fill="none"/>
+    </g>
+  </g>
+
+  <g transform="translate(1322 644)" filter="url(#glow)">
+    <g fill="url(#glass)" stroke="#4ecfff" stroke-opacity=".6">
+      <rect x="0" y="130" width="58" height="210"/>
+      <rect x="78" y="40" width="82" height="300"/>
+      <rect x="184" y="98" width="68" height="242"/>
+      <rect x="274" y="165" width="104" height="175" rx="52"/>
+      <rect x="402" y="122" width="96" height="218" rx="10"/>
+    </g>
+    <g stroke="#78e7d4" stroke-opacity=".5">
+      <path d="M-50 342h594"/>
+      <path d="M106 40v-58h66"/>
+      <path d="M232 98v-42h54"/>
+    </g>
+  </g>
+
+  <g transform="translate(156 178)" opacity=".86" filter="url(#glow)">
+    <rect width="420" height="132" rx="24" fill="#06152a" fill-opacity=".58" stroke="#2bbdff" stroke-opacity=".26"/>
+    <path d="M42 88h62l38-44 42 24 46-36 70 54h78" fill="none" stroke="#4ff6d5" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="42" cy="88" r="5" fill="#4ff6d5"/>
+    <circle cx="142" cy="44" r="5" fill="#4ff6d5"/>
+    <circle cx="230" cy="32" r="5" fill="#4ff6d5"/>
+    <text x="34" y="34" fill="#8de8ff" font-family="Aptos, Segoe UI, Arial" font-size="18" font-weight="800">LIVE ENERGY SIGNAL</text>
+  </g>
+
+  <g transform="translate(708 756)" opacity=".76">
+    <rect width="300" height="170" rx="26" fill="#07162b" fill-opacity=".54" stroke="#8de8ff" stroke-opacity=".22"/>
+    <text x="30" y="50" fill="#8de8ff" font-family="Aptos, Segoe UI, Arial" font-size="16" font-weight="900">SYSTEM HEALTH</text>
+    <text x="30" y="102" fill="#4ff6d5" font-family="Aptos, Segoe UI, Arial" font-size="48" font-weight="900">98.2%</text>
+    <rect x="30" y="128" width="224" height="10" rx="5" fill="#173a52"/>
+    <rect x="30" y="128" width="194" height="10" rx="5" fill="#4ff6d5"/>
+  </g>
+
+  <rect width="1920" height="1080" fill="#02040d" opacity=".18"/>
+  <rect width="1920" height="1080" fill="url(#dots)" opacity=".08"/>
+</svg>

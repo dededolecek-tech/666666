@@ -1,0 +1,260 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  OPERATOR
+  FINANCE
+  VIEWER
+}
+
+model Organization {
+  id               String            @id @default(cuid())
+  name             String
+  plan             String            @default("demo")
+  createdAt        DateTime          @default(now())
+  users            User[]
+  projects         Project[]
+  apiKeys          ApiKey[]
+  deviceConnectors DeviceConnector[]
+}
+
+model User {
+  id             String       @id @default(cuid())
+  organizationId String
+  username       String
+  email          String?
+  passwordHash   String
+  role           Role         @default(VIEWER)
+  createdAt      DateTime     @default(now())
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  sessions       Session[]
+  auditLogs      AuditLog[]
+
+  @@unique([organizationId, username])
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  userId    String
+  tokenHash String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Project {
+  id             String        @id @default(cuid())
+  organizationId String
+  name           String
+  type           String?
+  status         String        @default("active")
+  createdAt      DateTime      @default(now())
+  organization   Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  sites          Site[]
+  settings       Setting[]
+  reports        Report[]
+  forecastRuns   ForecastRun[]
+}
+
+model Site {
+  id        String   @id @default(cuid())
+  projectId String
+  name      String
+  location  String?
+  createdAt DateTime @default(now())
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  devices   Device[]
+}
+
+model Device {
+  id         String          @id @default(cuid())
+  siteId     String
+  externalId String?
+  name       String
+  type       String
+  status     String          @default("online")
+  lastSeenAt DateTime?
+  createdAt  DateTime        @default(now())
+  site       Site            @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  readings   EnergyReading[]
+  alerts     Alert[]
+
+  @@unique([siteId, name])
+  @@index([status])
+}
+
+model EnergyReading {
+  id           String   @id @default(cuid())
+  deviceId     String
+  timestamp    DateTime
+  energyKwh    Float
+  cost         Float    @default(0)
+  source       String   @default("manual")
+  ingestionKey String?
+  qualityScore Float?
+  qualityFlags Json     @default("[]")
+  rawPayload   Json?
+  remark       String?
+  batchId      String?
+  createdAt    DateTime @default(now())
+  device       Device   @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  alerts       Alert[]
+
+  @@unique([deviceId, timestamp, source])
+  @@index([deviceId, timestamp])
+  @@index([timestamp])
+  @@index([source])
+}
+
+model DeviceConnector {
+  id                      String       @id @default(cuid())
+  organizationId          String
+  name                    String
+  protocol                String
+  siteName                String?
+  deviceName              String?
+  deviceExternalId        String?
+  status                  String       @default("ready")
+  calibrationMultiplier   Float        @default(1)
+  calibrationOffsetKwh    Float        @default(0)
+  expectedIntervalMinutes Int          @default(15)
+  lastSeenAt              DateTime?
+  totalAccepted           Int          @default(0)
+  totalRejected           Int          @default(0)
+  averageQualityScore     Float        @default(0)
+  createdAt               DateTime     @default(now())
+  organization            Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+}
+
+model Alert {
+  id        String         @id @default(cuid())
+  deviceId  String?
+  readingId String?
+  severity  String
+  status    String         @default("open")
+  message   String
+  assignee  String?
+  createdAt DateTime       @default(now())
+  updatedAt DateTime?
+  device    Device?        @relation(fields: [deviceId], references: [id], onDelete: SetNull)
+  reading   EnergyReading? @relation(fields: [readingId], references: [id], onDelete: SetNull)
+  workOrders WorkOrder[]
+
+  @@index([status, createdAt])
+}
+
+model WorkOrder {
+  id           String   @id @default(cuid())
+  alertId      String?
+  title        String
+  status       String   @default("todo")
+  assigneeRole Role?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime?
+  alert        Alert?   @relation(fields: [alertId], references: [id], onDelete: SetNull)
+}
+
+model ImportBatch {
+  id            String   @id @default(cuid())
+  source        String
+  mode          String
+  importedRows  Int      @default(0)
+  rejectedRows  Int      @default(0)
+  errorSnapshot Json?
+  createdAt     DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+model ApiKey {
+  id             String       @id @default(cuid())
+  organizationId String
+  name           String
+  keyHash        String       @unique
+  prefix         String
+  status         String       @default("active")
+  lastUsedAt     DateTime?
+  createdAt      DateTime     @default(now())
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+}
+
+model IngestionJob {
+  id             String    @id @default(cuid())
+  type           String
+  source         String
+  status         String    @default("queued")
+  priority       String    @default("normal")
+  recordCount    Int       @default(0)
+  acceptedCount  Int       @default(0)
+  rejectedCount  Int       @default(0)
+  qualityScore   Float?
+  message        String?
+  payloadPreview Json?
+  createdAt      DateTime  @default(now())
+  startedAt      DateTime?
+  completedAt    DateTime?
+
+  @@index([status, createdAt])
+}
+
+model SyncLog {
+  id        String   @id @default(cuid())
+  source    String
+  status    String
+  message   String
+  payload   Json?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  action    String
+  detail    String?
+  ip        String?
+  createdAt DateTime @default(now())
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+}
+
+model Report {
+  id        String   @id @default(cuid())
+  projectId String
+  type      String
+  title     String
+  payload   Json?
+  createdAt DateTime @default(now())
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+}
+
+model ForecastRun {
+  id            String   @id @default(cuid())
+  projectId     String?
+  method        String
+  horizonDays   Int
+  accuracyScore Float?
+  confidence    String?
+  payload       Json
+  createdAt     DateTime @default(now())
+  project       Project? @relation(fields: [projectId], references: [id], onDelete: Cascade)
+}
+
+model Setting {
+  id        String  @id @default(cuid())
+  projectId String?
+  key       String
+  value     String
+  project   Project? @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, key])
+}

@@ -1,0 +1,10 @@
+numpy
+pandas
+scikit-learn
+joblib
+
+# Optional advanced boosters for higher forecast accuracy.
+# The backend auto-skips them when unavailable, so deployment will not fail without them.
+# Install only on servers that can compile or download the wheels reliably:
+# lightgbm
+# xgboost

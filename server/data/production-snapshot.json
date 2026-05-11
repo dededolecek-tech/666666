@@ -1,0 +1,670 @@
+{
+  "generatedAt": "2026-05-02T03:52:18.321Z",
+  "schema": {
+    "version": "2026.05.01-enterprise-v1",
+    "database": "PostgreSQL / Prisma ready",
+    "tableCount": 17,
+    "indexCount": 9,
+    "viewCount": 2,
+    "tables": [
+      {
+        "name": "organizations",
+        "purpose": "Tenant boundary for enterprise customers.",
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid primary key default gen_random_uuid()"
+          },
+          {
+            "name": "name",
+            "type": "text not null"
+          },
+          {
+            "name": "plan",
+            "type": "text not null default 'demo'"
+          },
+          {
+            "name": "created_at",
+            "type": "timestamptz not null default now()"
+          }
+        ]
+      },
+      {
+        "name": "users",
+        "purpose": "Role based access control users.",
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid primary key default gen_random_uuid()"
+          },
+          {
+            "name": "organization_id",
+            "type": "uuid not null references organizations(id) on delete cascade"
+          },
+          {
+            "name": "username",
+            "type": "text not null"
+          },
+          {
+            "name": "email",
+            "type": "text"
+          },
+          {
+            "name": "password_hash",
+            "type": "text not null"
+          },
+          {
+            "name": "role",
+            "type": "text not null default 'VIEWER'"
+          },
+          {
+            "name": "created_at",
+            "type": "timestamptz not null default now()"
+          }
+        ]
+      },
+      {
+        "name": "sessions",
+        "purpose": "Short lived backend login sessions.",
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid primary key default gen_random_uuid()"
+          },
+          {
+            "name": "user_id",
+            "type": "uuid not null references users(id) on delete cascade"
+          },
+          {
+            "name": "token_hash",
+            "type": "text not null unique"
+          },
+          {
+            "name": "expires_at",
+            "type": "timestamptz not null"
+          },
+          {
+            "name": "created_at",
+            "type": "timestamptz not null default now()"
+          }
+        ]
+      },
+      {
+        "name": "projects",
+        "purpose": "Separate factories, campuses, parks, or customer projects.",
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid primary key default gen_random_uuid()"
+          },
+          {
+            "name": "organization_id",
+            "type": "uuid not null references organizations(id) on delete cascade"
+          },
+          {
+            "name": "name",
+            "type": "text not null"
+          },
+          {
+            "name": "type",
+            "type": "text"
+          },
+          {
+            "name": "status",
+            "type": "text not null default 'active'"
+          },
+          {
+            "name": "created_at",
+            "type": "timestamptz not null default now()"
+          }
+        ]
+      },
+      {
+        "name": "sites",
+        "purpose": "Physical sites under a project.",
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid primary key default gen_random_uuid()"
+          },
+          {
+            "name": "project_id",
+            "type": "uuid not null references projects(id) on delete cascade"
+          },
+          {
+            "name": "name",
+            "type": "text not null"
+          },
+          {
+            "name": "location",
+            "type": "text"
+          },
+          {
+            "name": "created_at",
+            "type": "timestamptz not null default now()"
+          }
+        ]
+      },
+      {
+        "name": "devices",
+        "purpose": "Meters, HVAC, production devices, BMS points, and gateways.",
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid primary key default gen_random_uuid()"
+          },
+          {
+            "name": "site_id",
+            "type": "uuid not null references sites(id) on delete cascade"
+          },
+          {
+            "name": "external_id",
+            "type": "text"
+          },
+          {
+            "name": "name",
+            "type": "text not null"
+          },
+          {
+            "name": "type",
+            "type": "text not null"
+          },
+          {
+            "name": "status",
+            "type": "text not null default 'online'"
+          },
+          {
+            "name": "last_seen_at",
+            "type": "timestamptz"
+          },
+          {
+            "name": "created_at",
+            "type": "timestamptz not null default now()"
+          }
+        ]
+      },
+      {
+        "name": "energy_readings",
+        "purpose": "Normalized time-series energy readings used by dashboards, reports, alerts, and forecast.",
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid primary key default gen_random_uuid()"
+          },
+          {
+            "name": "device_id",
+            "type": "uuid not null references devices(id) on delete cascade"
+          },
+          {
+            "name": "timestamp",
+            "type": "timestamptz not null"
+          },
+          {
+            "name": "energy_kwh",
+            "type": "numeric(14, 4) not null"
+          },
+          {
+            "name": "cost",
+            "type": "numeric(14, 4) not null default 0"
+          },
+          {
+            "name": "source",
+            "type": "text not null default 'manual'"
+          },
+          {
+            "name": "ingestion_key",
+            "type": "text"
+          },
+          {
+            "name": "quality_score",
+            "type": "numeric(5, 2)"
+          },
+          {
+            "name": "quality_flags",
+            "type": "jsonb not null default '[]'::jsonb"
+          },
+          {
+            "name": "raw_payload",
+            "type": "jsonb"
+          },
+          {
+            "name": "remark",
+            "type": "text"
+          },
+          {
+            "name": "batch_id",
+            "type": "uuid"
+          },
+          {
+            "name": "created_at",
+            "type": "timestamptz not null default now()"
+          }
+        ]
+      },
+      {
+        "name": "device_connectors",
+        "purpose": "Real device connection registry for API, Modbus, serial gateway, or BMS integration.",
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid primary key default gen_random_uuid()"
+          },
+          {
+            "name": "organization_id",
+            "type": "uuid not null references organizations(id) on delete cascade"
+          },
+          {
+            "name": "name",
+            "type": "text not null"
+          },
+          {
+            "name": "protocol",
+            "type": "text not null"
+          },
+          {
+            "name": "site_name",
+            "type": "text"
+          },
+          {
+            "name": "device_name",
+            "type": "text"
+          },
+          {
+            "name": "device_external_id",
+            "type": "text"
+          },
+          {
+            "name": "status",
+            "type": "text not null default 'ready'"
+          },
+          {
+            "name": "calibration_multiplier",
+            "type": "numeric(10, 5) not null default 1"
+          },
+          {
+            "name": "calibration_offset_kwh",
+            "type": "numeric(14, 4) not null default 0"
+          },
+          {
+            "name": "expected_interval_minutes",
+            "type": "integer not null default 15"
+          },
+          {
+            "name": "last_seen_at",
+            "type": "timestamptz"
+          },
+          {
+            "name": "total_accepted",
+            "type": "integer not null default 0"
+          },
+          {
+            "name": "total_rejected",
+            "type": "integer not null default 0"
+          },
+          {
+            "name": "average_quality_score",
+            "type": "numeric(5, 2) not null default 0"
+          },
+          {
+            "name": "created_at",
+            "type": "timestamptz not null default now()"
+          }
+        ]
+      },
+      {
+        "name": "alerts",
+        "purpose": "Generated abnormal consumption alerts.",
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid primary key default gen_random_uuid()"
+          },
+          {
+            "name": "device_id",
+            "type": "uuid references devices(id) on delete set null"
+          },
+          {
+            "name": "reading_id",
+            "type": "uuid references energy_readings(id) on delete set null"
+          },
+          {
+            "name": "severity",
+            "type": "text not null"
+          },
+          {
+            "name": "status",
+            "type": "text not null default 'open'"
+          },
+          {
+            "name": "message",
+            "type": "text not null"
+          },
+          {
+            "name": "assignee",
+            "type": "text"
+          },
+          {
+            "name": "created_at",
+            "type": "timestamptz not null default now()"
+          },
+          {
+            "name": "updated_at",
+            "type": "timestamptz"
+          }
+        ]
+      },
+      {
+        "name": "work_orders",
+        "purpose": "Simplified task flow generated from alerts or manual operations.",
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid primary key default gen_random_uuid()"
+          },
+          {
+            "name": "alert_id",
+            "type": "uuid references alerts(id) on delete set null"
+          },
+          {
+            "name": "title",
+            "type": "text not null"
+          },
+          {
+            "name": "status",
+            "type": "text not null default 'todo'"
+          },
+          {
+            "name": "assignee_role",
+            "type": "text"
+          },
+          {
+            "name": "created_at",
+            "type": "timestamptz not null default now()"
+          },
+          {
+            "name": "updated_at",
+            "type": "timestamptz"
+          }
+        ]
+      },
+      {
+        "name": "import_batches",
+        "purpose": "CSV, Excel, API, and gateway import history.",
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid primary key default gen_random_uuid()"
+          },
+          {
+            "name": "source",
+            "type": "text not null"
+          },
+          {
+            "name": "mode",
+            "type": "text not null"
+          },
+          {
+            "name": "imported_rows",
+            "type": "integer not null default 0"
+          },
+          {
+            "name": "rejected_rows",
+            "type": "integer not null default 0"
+          },
+          {
+            "name": "error_snapshot",
+            "type": "jsonb"
+          },
+          {
+            "name": "created_at",
+            "type": "timestamptz not null default now()"
+          }
+        ]
+      },
+      {
+        "name": "api_keys",
+        "purpose": "External integration keys for gateways and customer systems.",
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid primary key default gen_random_uuid()"
+          },
+          {
+            "name": "organization_id",
+            "type": "uuid not null references organizations(id) on delete cascade"
+          },
+          {
+            "name": "name",
+            "type": "text not null"
+          },
+          {
+            "name": "key_hash",
+            "type": "text not null unique"
+          },
+          {
+            "name": "prefix",
+            "type": "text not null"
+          },
+          {
+            "name": "status",
+            "type": "text not null default 'active'"
+          },
+          {
+            "name": "last_used_at",
+            "type": "timestamptz"
+          },
+          {
+            "name": "created_at",
+            "type": "timestamptz not null default now()"
+          }
+        ]
+      },
+      {
+        "name": "ingestion_jobs",
+        "purpose": "Durable queue jobs for CSV, Excel, realtime API, gateway, and device ingestion.",
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid primary key default gen_random_uuid()"
+          },
+          {
+            "name": "type",
+            "type": "text not null"
+          },
+          {
+            "name": "source",
+            "type": "text not null"
+          },
+          {
+            "name": "status",
+            "type": "text not null default 'queued'"
+          },
+          {
+            "name": "priority",
+            "type": "text not null default 'normal'"
+          },
+          {
+            "name": "record_count",
+            "type": "integer not null default 0"
+          },
+          {
+            "name": "accepted_count",
+            "type": "integer not null default 0"
+          },
+          {
+            "name": "rejected_count",
+            "type": "integer not null default 0"
+          },
+          {
+            "name": "quality_score",
+            "type": "numeric(5, 2)"
+          },
+          {
+            "name": "message",
+            "type": "text"
+          },
+          {
+            "name": "payload_preview",
+            "type": "jsonb"
+          },
+          {
+            "name": "created_at",
+            "type": "timestamptz not null default now()"
+          },
+          {
+            "name": "started_at",
+            "type": "timestamptz"
+          },
+          {
+            "name": "completed_at",
+            "type": "timestamptz"
+          }
+        ]
+      },
+      {
+        "name": "audit_logs",
+        "purpose": "Traceable operation logs for enterprise trust and compliance.",
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid primary key default gen_random_uuid()"
+          },
+          {
+            "name": "user_id",
+            "type": "uuid references users(id) on delete set null"
+          },
+          {
+            "name": "action",
+            "type": "text not null"
+          },
+          {
+            "name": "detail",
+            "type": "text"
+          },
+          {
+            "name": "ip",
+            "type": "text"
+          },
+          {
+            "name": "created_at",
+            "type": "timestamptz not null default now()"
+          }
+        ]
+      },
+      {
+        "name": "sync_logs",
+        "purpose": "Device and API synchronization status history.",
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid primary key default gen_random_uuid()"
+          },
+          {
+            "name": "source",
+            "type": "text not null"
+          },
+          {
+            "name": "status",
+            "type": "text not null"
+          },
+          {
+            "name": "message",
+            "type": "text not null"
+          },
+          {
+            "name": "payload",
+            "type": "jsonb"
+          },
+          {
+            "name": "created_at",
+            "type": "timestamptz not null default now()"
+          }
+        ]
+      },
+      {
+        "name": "forecast_runs",
+        "purpose": "Forecast result snapshots and backtest scores.",
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid primary key default gen_random_uuid()"
+          },
+          {
+            "name": "project_id",
+            "type": "uuid references projects(id) on delete cascade"
+          },
+          {
+            "name": "method",
+            "type": "text not null"
+          },
+          {
+            "name": "horizon_days",
+            "type": "integer not null"
+          },
+          {
+            "name": "accuracy_score",
+            "type": "numeric(5, 2)"
+          },
+          {
+            "name": "confidence",
+            "type": "text"
+          },
+          {
+            "name": "payload",
+            "type": "jsonb not null"
+          },
+          {
+            "name": "created_at",
+            "type": "timestamptz not null default now()"
+          }
+        ]
+      },
+      {
+        "name": "settings",
+        "purpose": "Project thresholds, tariffs, and analysis configuration.",
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid primary key default gen_random_uuid()"
+          },
+          {
+            "name": "project_id",
+            "type": "uuid references projects(id) on delete cascade"
+          },
+          {
+            "name": "key",
+            "type": "text not null"
+          },
+          {
+            "name": "value",
+            "type": "text not null"
+          }
+        ]
+      }
+    ],
+    "rollout": [
+      "Keep current JSON fallback for local demo and offline presentation.",
+      "Set DATABASE_URL to a PostgreSQL connection string in production.",
+      "Run npm run db:schema:export to generate SQL for DBA review.",
+      "Run npm run db:snapshot to export current demo data as a production seed package.",
+      "Replace JSON reads with Prisma repositories table by table when PostgreSQL is available."
+    ]
+  },
+  "counts": {
+    "users": 0,
+    "energyData": 15,
+    "devices": 4,
+    "alerts": 0,
+    "importBatches": 1,
+    "auditLogs": 1,
+    "apiKeys": 0,
+    "deviceConnectors": 2,
+    "ingestionQueue": 0,
+    "syncLogs": 0
+  },
+  "source": "server/data/energy-backend.json",
+  "outputs": {
+    "schemaSql": "server\\data\\production-schema.sql",
+    "seedSql": "server\\data\\production-seed.sql"
+  }
+}

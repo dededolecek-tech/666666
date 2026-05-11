@@ -1,0 +1,9 @@
+numpy
+pandas
+scikit-learn
+joblib
+
+# Optional advanced forecast models.
+# Keep commented for Vercel/lightweight deployment safety.
+# lightgbm
+# xgboost

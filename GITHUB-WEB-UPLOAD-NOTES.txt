@@ -1,0 +1,19 @@
+﻿GitHub Web Upload Package
+Created: 2026-05-11 16:53:25
+
+This package is intentionally under 100 files for GitHub's web uploader.
+Do NOT upload node_modules, release, dist, data-evaluation, or old export folders.
+
+Upload steps:
+1. Open this folder.
+2. Select all files/folders inside it.
+3. Drag them into GitHub's upload page.
+4. Commit changes.
+5. Import the repository in Vercel.
+
+Vercel settings:
+- Install command: npm install
+- Build command: npm run build
+- Output directory: dist
+
+If Python advanced ML dependencies fail, keep lightgbm/xgboost commented in requirements files.
